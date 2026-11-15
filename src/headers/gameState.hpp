@@ -9,11 +9,12 @@
 #include <iostream>
 
 class gameState : public IState {
-public:
+protected:
 	// Member variables
 	sf::RectangleShape rectBox;
+
+public:
 	gameState(sf::RenderWindow& windowHandle) : IState(windowHandle) {};
-	
 	// Member functions
 	void init() override {
 		std::cout << "Hello from splash state \n";
@@ -23,22 +24,18 @@ public:
 	};
 	void handleEvent(const sf::Event& event) override {
 		if (const auto* key = event.getIf<sf::Event::KeyReleased>()) {
-			if (key->code == sf::Keyboard::Key::Q) m_closeApp = true;
-			if (key->code == sf::Keyboard::Key::Escape) m_openPause = true;
+			if (key->code == sf::Keyboard::Key::Q) requestExitDesktop();
+			if (key->code == sf::Keyboard::Key::Escape) requestPush(stateType::PauseMenu);
 		}
 	};
 	void update(float dt) override {};
 	void render(sf::RenderWindow& window) override {
 		window.draw(rectBox);
 	};
-	void onEnter() override {
-		m_openPause = false;
-	}
+	void onEnter() override {	}
 	void onExit() override {}
 	bool updateBelow() override { return 0; };
 	bool renderBelow() override { return 0; };
-	bool shouldCloseApp() const override { return m_closeApp; }
-	bool shouldOpenPause() const override { return m_openPause; }
 	stateType getStateType() const override
 	{
 		return stateType::GameMenu;

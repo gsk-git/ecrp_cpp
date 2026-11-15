@@ -1,11 +1,12 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include "stateManager.hpp"
+#include "loggerHandle.hpp"
 #include <optional>
 #include <memory>
 
 class application {
-private:
+protected:
     // Member variables
     sf::RenderWindow m_window;
     sf::Clock m_clock;
@@ -24,7 +25,9 @@ private:
         }
     };
 public:
-    application() : m_window(sf::VideoMode::getDesktopMode(), "ESRO™ v0.1.0", sf::Style::None), m_statemanager(m_window) {};
+    application() : m_window(sf::VideoMode::getDesktopMode(), "ESRO™ v0.1.0", sf::Style::None), m_statemanager(m_window) {
+        LOG("Application Manager created");
+    };
     void run() {
         while (m_window.isOpen())
         {
@@ -36,7 +39,10 @@ public:
 
             m_statemanager.update(dt);
 
-            if (m_statemanager.processPendingRequest()) m_window.close();
+            if (m_statemanager.processPendingRequest()) { 
+                m_window.close(); 
+                break;
+            }
 
             if (m_window.isOpen()) {
                 m_window.clear();
