@@ -1,7 +1,5 @@
 #pragma once
-
 #include "IState.hpp"
-#include <SFML/Graphics/Sprite.hpp>
 
 class splash : public IState {
 protected:
@@ -14,6 +12,7 @@ protected:
 public:	
 	// Member functions
 	splash(sf::RenderWindow& windowHandle) : IState(windowHandle), m_texture(), logosprite(m_texture) {};
+	
 	void init() override {
 		// Texture for the logo
 		if (!m_texture.loadFromFile("res/img/splash.png"))
@@ -46,21 +45,26 @@ public:
 			});
 		start;
 	};
+	
 	void handleEvent(const sf::Event& event) override {
-		if (const auto* key = event.getIf<sf::Event::KeyReleased>()) {
-			if (key->code == sf::Keyboard::Key::Q) {}
-		}
 	};
+	
 	void update(float dt) override {
 		std::chrono::time_point<std::chrono::steady_clock> now = std::chrono::steady_clock::now();
-		if (std::chrono::duration_cast<std::chrono::seconds>(now - start).count() >= 5) requestReplace(stateType::GameMenu);
+		if (std::chrono::duration_cast<std::chrono::seconds>(now - start).count() >= 5) requestReplace(stateType::MainMenu);
 	};
+	
 	void render(sf::RenderWindow& window) override {
 		window.draw(*logosprite);
 	};
+	
 	void onEnter() override {}
+	
 	void onExit() override {}
+	
 	bool updateBelow() override { return 0; };
+	
 	bool renderBelow() override { return 0; };
+	
 	stateType getStateType() const override { return stateType::Splash; }
 };

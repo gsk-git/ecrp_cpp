@@ -2,8 +2,6 @@
 #include <SFML/Graphics.hpp>
 #include "stateManager.hpp"
 #include "loggerHandle.hpp"
-#include <optional>
-#include <memory>
 
 class application {
 protected:
@@ -11,8 +9,8 @@ protected:
     sf::RenderWindow m_window;
     sf::Clock m_clock;
     stateManager m_statemanager;
-
-    // Member functions
+    std::vector<std::string> m_args;
+    sf::Music music;
     void processEvents() {
         while (const std::optional<sf::Event> event = m_window.pollEvent())
         {
@@ -24,11 +22,25 @@ protected:
             m_statemanager.handleEvent(*event);
         }
     };
+
 public:
-    application() : m_window(sf::VideoMode::getDesktopMode(), "ESRO™ v0.1.0", sf::Style::None), m_statemanager(m_window) {
+    application(std::vector<std::string> argList) :
+        m_window(sf::VideoMode::getDesktopMode(), "ESRO™ v0.1.0", sf::Style::None),
+        m_statemanager(m_window),
+        m_args(argList)
+    {
         LOG("Application Manager created");
     };
     void run() {
+
+        if (!music.openFromFile("res/tracks/track1.mp3"))
+        {
+            std::cerr << "Failed to load music!\n";
+        }
+        music.setVolume(40.f);
+        music.setLooping(true);
+        music.play();
+
         while (m_window.isOpen())
         {
             processEvents();

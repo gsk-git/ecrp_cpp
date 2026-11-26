@@ -1,5 +1,5 @@
 # System Requirements and Metadata
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 4.5.1)
 project(ESRO VERSION 0.1 LANGUAGES CXX)
 
 # DEBUG: Print build type information
@@ -14,7 +14,7 @@ option(ENABLE_SANITIZERS "Build with ASan/UBSan (debug only)" OFF)
 option(BUILD_TESTS "Build unit tests (Catch2)" OFF)
 
 # -- Compiler settings ----------------------------------------------------
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -29,7 +29,7 @@ set(GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated")
 
 # Enable warnings (tweak for your compiler)
 if (MSVC)
-    add_compile_options(/W4 /permissive- /MP)
+    add_compile_options(/std:c++latest /W4 /permissive- /MP)
 else()
     add_compile_options(-Wall -Wextra -Wpedantic -Wno-unused-parameter -Wconversion -pedantic-errors)
 endif()

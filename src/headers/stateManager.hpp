@@ -1,20 +1,17 @@
 #pragma once
-
-#include "gameState.hpp"
-#include "splash.hpp"
-#include "pauseState.hpp"
 #include <memory>
 #include <vector>
+#include "States.hpp"
 
 class stateManager {
 protected:
-	std::vector<std::unique_ptr<IState>> m_states;
-public:
+	std::vector<std::unique_ptr<IState>> m_states;	
 	sf::RenderWindow& initWindowHandle;
 
+public:
 	stateManager(sf::RenderWindow& window) : initWindowHandle(window) {
 		LOG("State Manager created");
-		pushState(std::make_unique<splash> (initWindowHandle));
+		pushState(createState(stateType::Splash));
 	};
 
 	std::unique_ptr<IState> createState(stateType type) {
@@ -22,8 +19,8 @@ public:
 		case stateType::Splash:
 			return std::make_unique<splash>(initWindowHandle);
 			break;
-			case stateType::GameMenu:
-			return std::make_unique<gameState>(initWindowHandle);
+			case stateType::MainMenu:
+			return std::make_unique<mainMenu>(initWindowHandle);
 			break;
 			case stateType::PauseMenu:
 			return std::make_unique<pauseState>(initWindowHandle);

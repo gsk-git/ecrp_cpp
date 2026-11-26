@@ -37,7 +37,6 @@
 #include <cstdint>
 #include <dbghelp.h>
 #include <shellapi.h>
-#include "Version.h"
 #include "headers/application.hpp"
 
 // dgbhelp.h for stack trace generation in case of crashes
@@ -62,7 +61,7 @@ static void WriteCrashLog() {
 	if (!log.is_open()) return;
 
 	log << "=== GAME CRASH REPORT ===" << std::endl;
-	log << "App Version: " << APP_VERSION << std::endl;
+	//log << "App Version: " << APP_VERSION << std::endl;
 
 	// Get basic OS information
 	OSVERSIONINFOEX osvi;
@@ -538,44 +537,22 @@ static void StartGame() {
 
 //  Game main function
 int main(int argCount, char* argVector[]) {
-	
+	std::cout << _MSVC_LANG;
 	// Handling unhandled exceptions or crashes and generates .dmp and .log files for debugging purposes
 	SetUnhandledExceptionFilter(CustomCrashHandler);
 	
 	// Handling command line arguments
+	std::vector<std::string> cmdArgs;
 	if (argCount > 1) {
-		
 		for (int i = 0; i < argCount; i++) {
-			// Checking for debug mode and no-splash flags in command line arguments
-			if (std::string(argVector[i]) == "--debug" || std::string(argVector[i]) == "-d") {
-				DebugMode = true;
-			}
-			// Checking for no-splash flag in command line arguments
-			else if (std::string(argVector[i]) == "--no-splash" || std::string(argVector[i]) == "-ns") {
-				SPLASH_FLAG = true;
-			}
+			cmdArgs.push_back(argVector[i]);
 		}
 	}
-		
-	// Starts game
-	// StartGame();
-	// Displays splash image
-	// if (!SPLASH_FLAG) RunSplash();
 
-	std::cout << APP_VERSION;
-	application app;
-	sf::Music music;
-
-	if (!music.openFromFile("res/tracks/track1.mp3"))
-	{
-		std::cerr << "Failed to load music!\n";
-		return -1;
-	}
-
-	music.setVolume(40.f);
-	music.setLooping(true);
-	music.play();
+	application app(cmdArgs);
 	app.run();
+	//StartGame();
+
 	// Exits game
 	return EXIT_SUCCESS;
 }
