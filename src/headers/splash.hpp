@@ -1,7 +1,15 @@
+/*
+===============================================================================
+
+Splash State
+
+===============================================================================*/
+
 #pragma once
-#include "IState.hpp"
+#include <IState.hpp>
 
 class splash : public IState {
+
 protected:
 	// Member variables
 	sf::RectangleShape rectBox;

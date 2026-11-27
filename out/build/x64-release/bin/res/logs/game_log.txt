@@ -1,0 +1,2 @@
+[2026-11-27 19:40:09] State Manager created
+[2026-11-27 19:40:10] Application Manager created

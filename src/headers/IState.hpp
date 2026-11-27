@@ -1,11 +1,34 @@
+/*
+===============================================================================
+
+IState Class
+
+===============================================================================*/
+
 #pragma once
 #include <iostream>
 #include <optional>
-#include "playerManager.hpp"
-#include "chunkManager.hpp"
-#include "worldManager.hpp"
-#include "loggerHandle.hpp"
+#include <playerManager.hpp>
+#include <chunkManager.hpp>
+#include <worldManager.hpp>
+#include <loggerHandle.hpp>
+#include <SFML/Audio.hpp>
+#include <SFML/Graphics/Color.hpp>
+#include <SFML/Graphics/Rect.hpp>
+#include <SFML/Graphics/RenderTarget.hpp>
+#include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/Sprite.hpp>
+#include <SFML/Graphics/Texture.hpp>
+#include <SFML/Graphics/Transformable.hpp>
+#include <SFML/Graphics/View.hpp>
+#include <SFML/System/Clock.hpp>
+#include <SFML/System/Vector2.hpp>
+#include <SFML/Window/Event.hpp>
+#include <SFML/Window/Keyboard.hpp>
+#include <SFML/Window/VideoMode.hpp>
+#include <SFML/Window/Window.hpp>
+#include <SFML/Window/WindowBase.hpp>
+#include <SFML/Window/WindowEnums.hpp>
 
 enum class stateType {
 	Splash,

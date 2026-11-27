@@ -1,4 +1,19 @@
-// Including all necessary libraries
+/*
+===============================================================================
+
+ESRO
+
+A 2D Role-Playing Adventure Game
+
+Explore procedurally generated worlds, discover diverse biomes,
+traverse mysterious lands, and embark on an endless journey
+of exploration and adventure.
+
+Built with C++ and SFML.
+
+===============================================================================*/
+
+// C++ Standard Libraries
 #include <cmath>
 #include <tuple>
 #include <vector>
@@ -7,20 +22,18 @@
 #include <random> 
 #include <fstream>
 #include <cstdlib>
-#include <filesystem>
+#include <utility>
+#include <cstdint>
 #include <optional>
-#include "config.hpp"
-#include "playerManager.hpp"
-#include "chunkManager.hpp"
-#include "worldManager.hpp"
-#include <Windows.h>
-#include <dwmapi.h>
+#include <filesystem>
+
+// Thrid Party Libraries
 #include <Json/json.hpp>
-#include <SFML/Window/Event.hpp>
 #include <SFML/Audio.hpp>
+#include <SFML/Window/Event.hpp>
 #include <SFML/System/Clock.hpp>
 #include <SFML/Graphics/View.hpp>
-#include <SFML/Graphics/Rect.hpp>
+#include <SFML/Graphics/Rect.hpp>	
 #include <SFML/Window/Window.hpp>
 #include <SFML/System/Vector2.hpp>
 #include <SFML/Graphics/Color.hpp>
@@ -33,11 +46,20 @@
 #include <SFML/Graphics/RenderWindow.hpp>
 #include <SFML/Graphics/RenderTarget.hpp>
 #include <SFML/Graphics/Transformable.hpp>
-#include <utility>
-#include <cstdint>
+
+// Project Headers
+#include <Version.h>
+#include <config.hpp>
+#include <application.hpp>
+#include <chunkManager.hpp>
+#include <worldManager.hpp>
+#include <playerManager.hpp>
+
+// Windows SDK
+#include <dwmapi.h>
 #include <dbghelp.h>
+#include <Windows.h>
 #include <shellapi.h>
-#include "application.hpp"
 
 // dgbhelp.h for stack trace generation in case of crashes
 #pragma comment(lib, "dbghelp.lib")
@@ -535,14 +557,13 @@ static void StartGame() {
 	LOG("Game Closed");
 }
 
-static std::vector<std::string> createArray(std::vector<std::string>& arr, int args, char* argV[]) {
+static std::vector<std::string> createArray(int args, char* argV[]) {
+	std::vector<std::string> arr;
 	if (args > 1) {
 		for (int i = 0; i < args; i++) {
 			arr.push_back(argV[i]);
 		}
-	}
-
-	return arr;
+	} return arr;
 }
 
 //  Game main function
@@ -551,12 +572,8 @@ int main(int argCount, char* argVector[]) {
 	// Handling unhandled exceptions or crashes and generates .dmp and .log files for debugging purposes
 	SetUnhandledExceptionFilter(CustomCrashHandler);
 	
-	// Creating array of command line arguments
-	std::vector<std::string> cmdArgs;
-	createArray(cmdArgs, argCount, argVector);
-	
 	// Initializing Application with cmd arguments
-	application app(cmdArgs);
+	application app(createArray(argCount, argVector));
 	app.run();
 
 	// Exits game

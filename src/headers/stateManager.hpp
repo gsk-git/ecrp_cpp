@@ -1,7 +1,14 @@
+/*
+===============================================================================
+
+State Manager
+
+===============================================================================*/
+
 #pragma once
 #include <memory>
 #include <vector>
-#include "States.hpp"
+#include <States.hpp>
 
 class stateManager {
 protected:
