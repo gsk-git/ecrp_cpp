@@ -37,7 +37,7 @@
 #include <cstdint>
 #include <dbghelp.h>
 #include <shellapi.h>
-#include "headers/application.hpp"
+#include "application.hpp"
 
 // dgbhelp.h for stack trace generation in case of crashes
 #pragma comment(lib, "dbghelp.lib")
@@ -535,23 +535,29 @@ static void StartGame() {
 	LOG("Game Closed");
 }
 
-//  Game main function
-int main(int argCount, char* argVector[]) {
-	std::cout << _MSVC_LANG;
-	// Handling unhandled exceptions or crashes and generates .dmp and .log files for debugging purposes
-	SetUnhandledExceptionFilter(CustomCrashHandler);
-	
-	// Handling command line arguments
-	std::vector<std::string> cmdArgs;
-	if (argCount > 1) {
-		for (int i = 0; i < argCount; i++) {
-			cmdArgs.push_back(argVector[i]);
+static std::vector<std::string> createArray(std::vector<std::string>& arr, int args, char* argV[]) {
+	if (args > 1) {
+		for (int i = 0; i < args; i++) {
+			arr.push_back(argV[i]);
 		}
 	}
 
+	return arr;
+}
+
+//  Game main function
+int main(int argCount, char* argVector[]) {
+	
+	// Handling unhandled exceptions or crashes and generates .dmp and .log files for debugging purposes
+	SetUnhandledExceptionFilter(CustomCrashHandler);
+	
+	// Creating array of command line arguments
+	std::vector<std::string> cmdArgs;
+	createArray(cmdArgs, argCount, argVector);
+	
+	// Initializing Application with cmd arguments
 	application app(cmdArgs);
 	app.run();
-	//StartGame();
 
 	// Exits game
 	return EXIT_SUCCESS;

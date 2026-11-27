@@ -335,3 +335,9 @@ configure_file(
     "${GENERATED_DIR}/Version.h"
     @ONLY
 )
+
+configure_file(
+    "${PROJECT_SOURCE_DIR}/src/headers/Version.h.in"
+    "${PROJECT_SOURCE_DIR}/src/headers/Version.h"
+    @ONLY
+)
