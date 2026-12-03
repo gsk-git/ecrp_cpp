@@ -568,7 +568,9 @@ static std::vector<std::string> createArray(int args, char* argV[]) {
 
 //  Game main function
 int main(int argCount, char* argVector[]) {
-	
+
+	std::cout << "Compiled on: " << __DATE__ << " " __TIME__ << "\n";
+
 	// Handling unhandled exceptions or crashes and generates .dmp and .log files for debugging purposes
 	SetUnhandledExceptionFilter(CustomCrashHandler);
 	

@@ -7,20 +7,29 @@ Main Menu State
 
 #pragma once
 #include <IState.hpp>
+#include <uiElements.hpp>
 
 class mainMenu : public IState {
 protected:
 	// Member variables
-	sf::RectangleShape rectBox;
+	button primaryButton, secondaryButton;
 
 public:
 	mainMenu(sf::RenderWindow& windowHandle) : IState(windowHandle) {};
 	// Member functions
 	void init() override {
-		std::cout << "Hello from splash state \n";
-		rectBox.setSize({ 100.f,600.f });
-		rectBox.setFillColor(sf::Color::Magenta);
-		rectBox.setPosition(sf::Vector2f(static_cast<float>(m_windowHandle.getSize().x) * 0.5f, static_cast<float>(m_windowHandle.getSize().y) * 0.5f));
+		
+		primaryButton.setText("Start Game");
+		primaryButton.setFillColor(sf::Color::Blue);
+		primaryButton.setPosition(sf::Vector2f(
+			static_cast<float>(m_windowHandle.getSize().x) * 0.03f,
+			static_cast<float>(m_windowHandle.getSize().y) * 0.9f));
+
+		secondaryButton.setText("Exit Game");
+		secondaryButton.setFillColor(sf::Color::Yellow);
+		secondaryButton.setPosition(sf::Vector2f(
+			static_cast<float>(primaryButton.getGlobalBounds().size.x) + ((m_windowHandle.getSize().x) * 0.03f) * 2,
+			static_cast<float>(m_windowHandle.getSize().y) * 0.9f));
 	};
 	
 	void handleEvent(const sf::Event& event) override {
@@ -28,12 +37,17 @@ public:
 			if (key->code == sf::Keyboard::Key::Q) requestExitDesktop();
 			if (key->code == sf::Keyboard::Key::Escape) requestPush(stateType::PauseMenu);
 		}
+
 	};
 	
-	void update(float dt) override {};
+	void update(float dt) override {
+		primaryButton.update(m_windowHandle);
+		secondaryButton.update(m_windowHandle);
+	};
 	
 	void render(sf::RenderWindow& window) override {
-		window.draw(rectBox);
+		primaryButton.draw(window);
+		secondaryButton.draw(window);
 	};
 	
 	void onEnter() override {	}
