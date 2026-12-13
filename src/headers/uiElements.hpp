@@ -6,20 +6,22 @@
 
 class button {
 protected:
-	UIfont fonts;	
+	std::uint32_t lableSize{ 18u };
+	const UIfont& m_font;	
 	sf::Text text;
 	sf::RectangleShape shape;
-	unsigned int lableSize = 18;
-	sf::Color defaultColor = sf::Color::White;	
+	sf::Color defaultColor = sf::Color::White;
+	sf::Color hoverColor{ 220, 220, 220 };
 
 public:
-	button() : text(fonts.m_RobotoRegular, "", 18) {
+	button(const UIfont& sfonts) : m_font(sfonts), text( m_font.m_fontFamily[UIfont::to_index(Font::Roboto)], "", lableSize) {
 		shape.setPosition(sf::Vector2f({ 0.0f, 0.0f }));
 		shape.setFillColor(defaultColor);
 		shape.setSize(sf::Vector2f{ 300.0f, 60.0f });
 		text.setPosition({ shape.getGlobalBounds().size.x / 2, shape.getGlobalBounds().size.y / 2 });
 		text.setFillColor(sf::Color::Black);
 		text.setStyle(sf::Text::Regular);
+		centerText();
 	}
 
 	void centerText() {
@@ -32,9 +34,10 @@ public:
 			});
 
 		// Center Text
+		sf::FloatRect bounds = shape.getGlobalBounds();
 		text.setPosition({
-			shape.getPosition().x + shape.getSize().x / 2,
-			shape.getPosition().y + shape.getSize().y / 2 });
+			bounds.position.x + bounds.size.x / 2,
+			bounds.position.y + bounds.size.y / 2 });
 	}
 
 	bool isHover (sf::RenderWindow& window) {
@@ -46,12 +49,7 @@ public:
 	}
 
 	void update(sf::RenderWindow& window) {
-		if (isHover(window)) {
-			shape.setFillColor(sf::Color::White);
-		}
-		else {
-			shape.setFillColor(defaultColor);
-		}
+		shape.setFillColor((isHover(window) ? UIColors::ButtonHover : defaultColor));
 	}
 
 	void draw(sf::RenderWindow& window) {
@@ -68,10 +66,25 @@ public:
 		defaultColor = color;
 		shape.setFillColor(color);
 	}
+	
+	void setRightOrigin() {
+		sf::FloatRect bounds = shape.getLocalBounds();
+		shape.setOrigin(sf::Vector2f({
+			bounds.size.x + bounds.position.x, bounds.position.y
+			}));
 
-	void setText(const std::string& label) {
-		text.setString(label);
 		centerText();
+	}
+
+	void setText(const std::string& label, std::uint32_t size, sf::Color color = sf::Color::Black) {
+		text.setString(label);
+		text.setCharacterSize(size);
+		text.setFillColor(color);
+		centerText();
+	}
+
+	void setFont(sf::Font fontFamily) {
+		text.setFont(fontFamily);
 	}
 
 	void setCharacterSize(unsigned int size) {
@@ -81,5 +94,18 @@ public:
 
 	sf::FloatRect getGlobalBounds() {
 		return shape.getGlobalBounds();
+	}
+
+	bool isClicked(const sf::Event& event, sf::RenderWindow& window) const {
+		if (auto* mouseBTN = event.getIf<sf::Event::MouseButtonReleased>()) {
+			if (mouseBTN->button == sf::Mouse::Button::Left) {
+				sf::Vector2i pixPOS = sf::Mouse::getPosition(window);
+				sf::Vector2f mosPOS = window.mapPixelToCoords(pixPOS);
+
+				return shape.getGlobalBounds().contains(mosPOS);
+			}
+		}
+
+		return false;
 	}
 };

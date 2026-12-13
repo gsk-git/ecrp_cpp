@@ -1,6 +1,6 @@
 # System Requirements and Metadata
 cmake_minimum_required(VERSION 4.5.1)
-project(ESRO VERSION 0.1 LANGUAGES CXX)
+project(ESRO VERSION 0.1 LANGUAGES C CXX)
 
 # DEBUG: Print build type information
 message(STATUS "========== CMAKE BUILD TYPE DEBUG ==========")
@@ -174,6 +174,19 @@ else()
     # fallback
     target_link_libraries(${PROJECT_NAME} PRIVATE SFML::Graphics SFML::Window SFML::System)
 endif()
+
+# -- OpenGL ---------------------------------------------------------------
+message("-- Liinking OpenGL libraries")
+find_package(OpenGL REQUIRED)
+
+# -- GLAD 2 ---------------------------------------------------------------
+
+add_library(glad STATIC "${CMAKE_SOURCE_DIR}""${SRC_DIR}/include/glad/src/gl.c")
+target_include_directories(glad PUBLIC "${CMAKE_SOURCE_DIR}""${SRC_DIR}/include/glad/include/")
+
+# -- ESRO Rendering Dependencies -----------------------------------------
+
+target_link_libraries(${PROJECT_NAME} PRIVATE glad OpenGL::GL)
 
 # Add platform-specific libraries (WINAPI for desktop pet functionality)
 if (WIN32)

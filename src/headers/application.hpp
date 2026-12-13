@@ -1,5 +1,4 @@
-/* 
-===============================================================================
+/*===============================================================================
 
 Application Manager 
 
@@ -43,12 +42,13 @@ protected:
 public:
     // Class initialization
     application(std::vector<std::string> argList) :
-        m_window(sf::VideoMode::getDesktopMode(), "ESRO™ v0.1.0", sf::Style::None),
+        m_window(sf::VideoMode({1980, 1080}), "ESRO™ v0.1.0", sf::Style::Default),
         m_statemanager(m_window),
         m_args(argList)
     {
         LOG("Application Manager created");
     };
+    
     // Member function run() declaration
     void run() {
         
@@ -88,12 +88,13 @@ public:
 
             // Rendering windows if window object is open
             if (m_window.isOpen()) {
-                m_window.clear();
+                m_window.clear(sf::Color(13, 20, 38, 255));
                 m_statemanager.render(m_window);
                 m_window.display();
             }
         }
         // Exited game loop and closing window
+        music.stop();
         m_window.close();
     };
 };

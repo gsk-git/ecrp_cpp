@@ -1,16 +1,10 @@
-/*
-===============================================================================
+/*===============================================================================
 
-ESRO
-
-A 2D Role-Playing Adventure Game
+ESRO | A 2D Role-Playing Adventure Game
 
 Explore procedurally generated worlds, discover diverse biomes,
 traverse mysterious lands, and embark on an endless journey
 of exploration and adventure.
-
-Built with C++ and SFML.
-
 ===============================================================================*/
 
 // C++ Standard Libraries
@@ -28,8 +22,12 @@ Built with C++ and SFML.
 #include <filesystem>
 
 // Thrid Party Libraries
+#include <glad/gl.h>
 #include <Json/json.hpp>
 #include <SFML/Audio.hpp>
+#include <SFML/OpenGL.hpp>
+#include <SFML/Window.hpp>
+#include <SFML/Window/Context.hpp>
 #include <SFML/Window/Event.hpp>
 #include <SFML/System/Clock.hpp>
 #include <SFML/Graphics/View.hpp>
@@ -65,7 +63,7 @@ Built with C++ and SFML.
 #pragma comment(lib, "dbghelp.lib")
 
 // Defining magic number for save file validation
-const uint32_t magicNumber = 0x4F524553;
+/*const uint32_t magicNumber = 0x4F524553;
 uint32_t gameseed;
 nlohmann::json gamefile;
 sf::Font mainfont;
@@ -74,7 +72,7 @@ float SCRHGT = 1080.f;
 unsigned int FPS = 60u;
 bool ChunkBorder = false;
 bool DebugMode = false;
-bool SPLASH_FLAG = false;
+bool SPLASH_FLAG = false;*/
 
 // Function to handle crashes and generate minidumps
 static void WriteCrashLog() {
@@ -148,7 +146,7 @@ static LONG WINAPI CustomCrashHandler(EXCEPTION_POINTERS* exceptionInfo) {
 
 	return EXCEPTION_EXECUTE_HANDLER;
 }
-
+/*
 // Loading game data from file
 static inline void loadgame(nlohmann::json& lfile) {	
 	
@@ -378,10 +376,10 @@ static bool LoadFonts() {
 		return false;
 	}
 	return true;
-}
+} */
 
 // Starts the game
-static void StartGame() {
+/*static void StartGame() {
 	
 	// Initializing game variables
 	int fps = 0;
@@ -482,7 +480,7 @@ static void StartGame() {
 		swapChunk = getChunkXY(PLAYER_POSITION);
 		
 		// Getting player XY position and tile type
-		playerXY = getPlayerXY(PLAYER_POSITION);
+		playerXY = getPlayerXY(PLAYER_POSITION); 
 		tileType = world.getTileType(PLAYER_POSITION);
 		
 		// Updating world player chunk position
@@ -555,8 +553,9 @@ static void StartGame() {
 		gamewin.display();
 	}
 	LOG("Game Closed");
-}
+}*/
 
+// Creating an array of commad line args which would be passed to application object
 static std::vector<std::string> createArray(int args, char* argV[]) {
 	std::vector<std::string> arr;
 	if (args > 1) {
@@ -566,18 +565,113 @@ static std::vector<std::string> createArray(int args, char* argV[]) {
 	} return arr;
 }
 
+static int openGLWin() {
+	// 1. Configure OpenGL context
+	sf::ContextSettings settings;
+
+	settings.majorVersion = 3;
+	settings.minorVersion = 3;
+
+	settings.attributeFlags = sf::ContextSettings::Core;
+
+	settings.depthBits = 24;
+	settings.stencilBits = 8;
+
+	// 2. Create SFML window
+	sf::Window window(
+		sf::VideoMode({ 1280, 720 }),
+		"ESRO - OpenGL 3.3",
+		sf::Style::Default,
+		sf::State::Windowed,
+		settings
+	);
+
+	window.setVerticalSyncEnabled(true);
+
+	// 3. Activate OpenGL context
+	if (!window.setActive(true))
+	{
+		throw std::runtime_error(
+			"Failed to activate OpenGL context"
+		);
+	}
+
+	// 4. Initialize GLAD 2 using SFML
+	const auto loadFunction = [](const char* name) -> GLADapiproc
+		{
+			return reinterpret_cast<GLADapiproc>(sf::Context::getFunction(name));
+		};
+
+	if (!gladLoadGL(loadFunction))
+	{
+		throw std::runtime_error(
+			"Failed to initialize GLAD"
+		);
+	}
+
+	// 5. Verify OpenGL version
+	std::cout << "OpenGL Version: "
+		<< glGetString(GL_VERSION)
+		<< '\n';
+
+	std::cout << "GPU Renderer: "
+		<< glGetString(GL_RENDERER)
+		<< '\n';
+
+	// 6. Configure viewport
+	glViewport(0, 0, 1280, 720);
+
+	// 7. Main loop
+	while (window.isOpen())
+	{
+		while (const std::optional event = window.pollEvent())
+		{
+			if (event->is<sf::Event::Closed>())
+			{
+				window.close();
+			}
+
+			if (const auto* resized =
+				event->getIf<sf::Event::Resized>())
+			{
+				glViewport(
+					0,
+					0,
+					static_cast<GLsizei>(resized->size.x),
+					static_cast<GLsizei>(resized->size.y)
+				);
+			}
+		}
+
+		// 8. OpenGL rendering
+		glClearColor(0.05f, 0.08f, 0.15f, 1.0f);
+
+		glClear(
+			GL_COLOR_BUFFER_BIT |
+			GL_DEPTH_BUFFER_BIT
+		);
+
+		// 9. Present rendered frame
+		window.display();
+	}
+
+	return 0;
+}
+
 //  Game main function
 int main(int argCount, char* argVector[]) {
 
-	std::cout << "Compiled on: " << __DATE__ << " " __TIME__ << "\n";
+	std::cout << "Last Compiled on: " << __DATE__ << " " __TIME__ << "\n";
 
 	// Handling unhandled exceptions or crashes and generates .dmp and .log files for debugging purposes
 	SetUnhandledExceptionFilter(CustomCrashHandler);
 	
 	// Initializing Application with cmd arguments
 	application app(createArray(argCount, argVector));
+	
+	//run application
 	app.run();
-
+	//openGLWin();
 	// Exits game
 	return EXIT_SUCCESS;
 }

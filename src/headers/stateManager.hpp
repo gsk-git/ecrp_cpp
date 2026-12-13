@@ -23,15 +23,18 @@ public:
 
 	std::unique_ptr<IState> createState(stateType type) {
 		switch (type) {
-		case stateType::Splash:
-			return std::make_unique<splash>(initWindowHandle);
-			break;
+			case stateType::Splash:
+				return std::make_unique<splash>(initWindowHandle);
+				break;
 			case stateType::MainMenu:
-			return std::make_unique<mainMenu>(initWindowHandle);
-			break;
+				return std::make_unique<mainMenu>(initWindowHandle);
+				break;
 			case stateType::PauseMenu:
-			return std::make_unique<pauseState>(initWindowHandle);
-			break;
+				return std::make_unique<pauseState>(initWindowHandle);
+				break;
+			case stateType::StartGame:
+				return std::make_unique<GAME>(initWindowHandle);
+				break;
 		}
 	}
 
