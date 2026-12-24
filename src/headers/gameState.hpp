@@ -25,6 +25,8 @@ unsigned int FPS = 60u;
 bool ChunkBorder = false;
 bool DebugMode = false;
 bool SPLASH_FLAG = false;
+std::string tile;
+float tileSpeed;
 
 // Loading game data from file
 static inline void loadgame(nlohmann::json& lfile) {
@@ -75,17 +77,34 @@ static inline void savegame(nlohmann::json& savefile) {
 	}
 }
 
+// Seeting terrain based speed
+static inline float tileCast(const std::string& tile) {
+	if (tile == "plains")      return 1.0f;
+	else if (tile == "beach")  return 0.85f;
+	else if (tile == "dirt")   return 0.95f;
+	else if (tile == "ocean")  return 0.0f;
+	else if (tile == "forest") return 0.85f;
+	else if (tile == "mountain") return 0.0f;
+	else if (tile == "swamp") return 0.45f;
+	else if (tile == "jungle") return 0.75f;
+	else if (tile == "frozenplain") return 0.70f;
+	else if (tile == "snow")  return 0.60f;
+
+	return 1.0f;
+}
+
 // Handling player input
-static inline void InputHandler(Player& player, float dt) {
+static inline void InputHandler(WorldManager& world, Player& player, float dt) {
+	tile = world.getTileType(PLAYER_POSITION);
+	tileSpeed = tileCast(tile);
 
 	// Resetting movement direction and boost
 	movedirx = 0.f;
 	movediry = 0.f;
 	boost = sf::Keyboard::isKeyPressed(sf::Keyboard::Key::LShift) ? 2.0f : 0.6f;
-
 	// Setting running state
 	player.m_IsRunning = boost == 2.0f ? true : false;
-	totalspeed = speed * boost + jumpboost;
+	totalspeed = speed * boost * tileSpeed + jumpboost;
 
 	// Handling directional input
 	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W) || sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up)) {
@@ -117,9 +136,9 @@ static inline void InputHandler(Player& player, float dt) {
 	}
 
 	// Updating player movement
-	player.move(direction * totalspeed * dt);
 	player.m_playerXY.x = PLAYER_POSITION.first += direction.x * totalspeed * dt;
 	player.m_playerXY.y = PLAYER_POSITION.second += direction.y * totalspeed * dt;
+	player.move(direction * totalspeed * dt);
 }
 
 // Processing window events
@@ -175,8 +194,7 @@ static inline void GameClock(sf::Clock& gameclock, sf::Time& elapsed, int& secon
 // Generates a random world seed
 static inline uint32_t GenerateWorldSeed() noexcept {
 
-	uint64_t t = static_cast<uint64_t>(
-		std::chrono::high_resolution_clock::now().time_since_epoch().count());
+	uint64_t t = static_cast<uint64_t>( std::chrono::high_resolution_clock::now().time_since_epoch().count());
 	// xorshift mix to spread bits
 	t ^= t >> 33;
 	t *= 0xff51afd7ed558ccdULL;
@@ -212,8 +230,9 @@ static bool LoadFonts() {
 }
 
 class GAME : public IState {
-protected:
 
+protected:
+	const UIfont m_font;
 	// Initializing game variables
 	int fps = 0;
 	int frames = 0;
@@ -223,7 +242,7 @@ protected:
 	float dt = 0.0f;
 	float playerX;
 	float playerY;
-	uint32_t gameseed = GenerateWorldSeed();
+	uint32_t gameseed = 23091995;
 	std::string tileType;
 	std::mt19937 rng{gameseed};
 	std::uniform_int_distribution<int> dist{ 0, 5 };
@@ -254,49 +273,61 @@ protected:
 	sf::Vector2f cameraCenter = player.getPosition();
 	//Init View
 	sf::Vector2f viewArea = { SCRWDT, SCRHGT };
+	sf::Vector2f m_moveTarget{};
+	bool m_hasMoveTarget = false;
 
 public:
+
 	GAME(sf::RenderWindow& windowHandle) : IState(windowHandle),
-	playertext(mainfont, { hudbox.getPosition().x + 10.f, 22.5f * 1 }, sf::Color::White, sf::Text::Regular, 18),
-	playerpos(mainfont, { hudbox.getPosition().x + 10.f, 22.5f * 2 }, sf::Color::White, sf::Text::Regular, 18),
-	playerxy(mainfont, { hudbox.getPosition().x + 10.f, 22.5f * 3 }, sf::Color::White, sf::Text::Regular, 18),
-	cchunkxy(mainfont, { hudbox.getPosition().x + 10.f, 22.5f * 4 }, sf::Color::White, sf::Text::Regular, 18),
-	pchunkxy(mainfont, { hudbox.getPosition().x + 10.f, 22.5f * 5 }, sf::Color::White, sf::Text::Regular, 18),
-	activechunks(mainfont, { hudbox.getPosition().x + 10.f, 22.5f * 6 }, sf::Color::White, sf::Text::Regular, 18),
-	fpsrate(mainfont, { hudbox.getPosition().x + 10.f, 22.5f * 7 }, sf::Color::White, sf::Text::Regular, 18),
-	gametime(mainfont, { hudbox.getPosition().x + 10.f, 22.5f * 8 }, sf::Color::White, sf::Text::Regular, 18),
-	tiletype(mainfont, { hudbox.getPosition().x + 10.f, 22.5f * 9 }, sf::Color::White, sf::Text::Regular, 18) {
-		HudBox hudbox({ 350, 300 }, { 10.f, 10.f }, sf::Color(0, 0, 0, 200), sf::Color::White, 2.f);
+	hudbox({ 350, 300 }, { 10.f, 10.f }, sf::Color(0, 0, 0, 200), sf::Color::White, 2.f),
+	playertext(m_font.m_fontFamily[UIfont::to_index(Font::Roboto)], {hudbox.getPosition().x + 10.f, 22.5f * 1}, sf::Color::White, sf::Text::Regular, 18),
+	playerpos(m_font.m_fontFamily[UIfont::to_index(Font::Roboto)], { hudbox.getPosition().x + 10.f, 22.5f * 2 }, sf::Color::White, sf::Text::Regular, 18),
+	playerxy(m_font.m_fontFamily[UIfont::to_index(Font::Roboto)], { hudbox.getPosition().x + 10.f, 22.5f * 3 }, sf::Color::White, sf::Text::Regular, 18),
+	cchunkxy(m_font.m_fontFamily[UIfont::to_index(Font::Roboto)], { hudbox.getPosition().x + 10.f, 22.5f * 4 }, sf::Color::White, sf::Text::Regular, 18),
+	pchunkxy(m_font.m_fontFamily[UIfont::to_index(Font::Roboto)], { hudbox.getPosition().x + 10.f, 22.5f * 5 }, sf::Color::White, sf::Text::Regular, 18),
+	activechunks(m_font.m_fontFamily[UIfont::to_index(Font::Roboto)], { hudbox.getPosition().x + 10.f, 22.5f * 6 }, sf::Color::White, sf::Text::Regular, 18),
+	fpsrate(m_font.m_fontFamily[UIfont::to_index(Font::Roboto)], { hudbox.getPosition().x + 10.f, 22.5f * 7 }, sf::Color::White, sf::Text::Regular, 18),
+	gametime(m_font.m_fontFamily[UIfont::to_index(Font::Roboto)], { hudbox.getPosition().x + 10.f, 22.5f * 8 }, sf::Color::White, sf::Text::Regular, 18),
+	tiletype(m_font.m_fontFamily[UIfont::to_index(Font::Roboto)], { hudbox.getPosition().x + 10.f, 22.5f * 9 }, sf::Color::White, sf::Text::Regular, 18) {
 	};
 
 	void init() override {
 
 		LOG("Initializing Game vars and seed");
 		// Loading Assets, fonts and gameData
+		LOG("Initializing Sprite, fonts and gamefile");
 		LoadSpriteSheetsnew();
 		LoadFonts();
 		loadgame(gamefile);
-		LOG("Initializing Sprite, fonts and gamefile");
 		LOG("Initializing Game world, player and HUD");
 		// Setting world seed and player position
 		world.m_world_seed = dist(rng);
-		player.setPosition({ PLAYER_POSITION.first, PLAYER_POSITION.second });
-
-		
+		player.setPosition({ PLAYER_POSITION.first, PLAYER_POSITION.second });		
+		// Initializing camera
 		view.setSize(viewArea);
 		view.setCenter(cameraCenter);
 		LOG("Initializing Game camera");
-
 		// Setting VSync and mouse cursor
 		m_windowHandle.setVerticalSyncEnabled(false);
-		m_windowHandle.setMouseCursorVisible(false);
 	}
 
 	void handleEvent(const sf::Event& event) override {
 		//Handling windows events
 		ProcessWindowEvents(player, event);
+		
 		if (const auto* key = event.getIf<sf::Event::KeyReleased>()) {
 			if (key->code == sf::Keyboard::Key::Escape) requestPush(stateType::PauseMenu);
+			if (key->code == sf::Keyboard::Key::Q) requestReplace(stateType::MainMenu);
+		}
+
+		if (const auto* mouse = event.getIf<sf::Event::MouseButtonPressed>())
+		{
+			if (mouse->button == sf::Mouse::Button::Left)
+			{
+				m_moveTarget = m_windowHandle.mapPixelToCoords(mouse->position, view);
+
+				m_hasMoveTarget = true;
+			}
 		}
 	}
 
@@ -317,7 +348,7 @@ public:
 		}
 
 		// Handling player inputs (keyboard)
-		InputHandler(player, dt);
+		InputHandler(world, player, dt);
 
 		// Updating player position, chunk and tile type
 		playerX = PLAYER_POSITION.first;

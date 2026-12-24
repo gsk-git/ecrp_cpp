@@ -16,16 +16,22 @@ This manager acts as supervisor for other sub-processing managers.
 class application {
 
 protected:
+
     // Initializing window object
     sf::RenderWindow m_window;
+    
     // Initializing clock object
     sf::Clock m_clock;
+    
     // Initializing stateManager
     stateManager m_statemanager;
+    
     // Initializing command args array
     std::vector<std::string> m_args;
+    
     // Initializing music object
     sf::Music music;
+    
     // Handling IO events
     void processEvents() {
         while (const std::optional<sf::Event> event = m_window.pollEvent())
@@ -40,6 +46,7 @@ protected:
     };
 
 public:
+    
     // Class initialization
     application(std::vector<std::string> argList) :
         m_window(sf::VideoMode({1980, 1080}), "ESRO™ v0.1.0", sf::Style::Default),
