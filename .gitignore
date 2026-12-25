@@ -7,7 +7,6 @@ data.json
 ## Build artifacts and cache
 *.obj
 *.exe
-*.pdb
 *.ilk
 *.idb
 *.log
@@ -17,7 +16,6 @@ data.json
 *.cache
 *.ipch
 *.aps
-LICENSE.md
 pdb_archive
 pyProj
 *.json
@@ -75,8 +73,6 @@ installed/
 *.o
 *.obj
 *.exe
-*.dll
-*.lib
 *.so
 *.a
 
@@ -142,13 +138,10 @@ coverage/
 # Compiled objects
 *.obj
 *.o
-*.pdb
 *.ilk
 *.idb
 *.tlog
 *.cache
-*.log
-
 # SFML DLLs (optional, keep only if you want them in repo)
 *.dll
 
